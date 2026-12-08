@@ -317,12 +317,13 @@ LIMIT 10;
 # 5. Read metadata from text files
 SELECT content FROM read_text('product_notes.txt');
 
-# 6. Create a combined view
-CREATE TABLE import_log AS 
-SELECT size, parse_path(filename), content 
-FROM read_text('product_notes.txt');
+# 6. Create a combined view of orders and products
+CREATE VIEW order_details AS
+SELECT o.order_id, p.name, o.quantity, o.order_date
+FROM orders o
+JOIN products p ON o.product_id = p.id;
 
-FROM import_log;
+FROM order_details;
 ```
 
 ---
