@@ -217,6 +217,64 @@ FROM texts;
 
 ---
 
+## 5. Vortex Files
+
+[Vortex](https://github.com/vortex-data/vortex) is a next-generation columnar file format. DuckDB reads and writes it through the `vortex` core extension, which requires DuckDB 1.4.2 or newer.
+
+### Install and Load the Extension
+
+Install the extension once per DuckDB installation, then load it in each session:
+
+```bash
+INSTALL vortex;
+LOAD vortex;
+```
+
+### Create a Vortex File
+
+Write a Vortex file from an existing query or table. The `FORMAT vortex` option is required. Without it, DuckDB writes CSV to the `.vortex` path.
+
+```bash
+COPY (SELECT * FROM 'products.parquet') TO 'products.vortex' (FORMAT vortex);
+```
+
+### Query a Vortex File
+
+Use `read_vortex()` to query the file, just as you would `read_parquet()` or `read_csv()`:
+
+```bash
+SELECT * FROM read_vortex('products.vortex');
+```
+
+Filter, aggregate, and join it like any other source:
+
+```bash
+SELECT name, price
+FROM read_vortex('products.vortex')
+WHERE price > 100
+ORDER BY price DESC;
+```
+
+Create a persistent DuckDB table from a Vortex file:
+
+```bash
+CREATE TABLE products_vortex AS SELECT * FROM read_vortex('products.vortex');
+
+FROM products_vortex;
+```
+
+Check the schema DuckDB infers from the file:
+
+```bash
+DESCRIBE SELECT * FROM read_vortex('products.vortex');
+```
+
+Note: Vortex files keep their column types, so `price` comes back as `DECIMAL(6,2)`, the same as the Parquet source.
+
+Learn more in the [DuckDB Vortex extension docs](https://duckdb.org/docs/1.4/core_extensions/vortex) and the [Full Data Stack DuckDB Basics series](https://thefulldatastack.substack.com/p/duckdb-basics-importing-data).
+
+---
+
 ## Complete Workflow Example
 
 Here's a complete workflow demonstrating several file types. First, set up the sample data files:
@@ -307,7 +365,7 @@ COPY table_name TO 'output.csv';
 
 - Explore reading from remote sources (S3, URLs) - see "Read and Import From File Locations"
 - Learn about reading from databases (Postgres, SQLite) - see "Read and Import From a Database"
-- Discover next-gen formats (Vortex, Lance) for advanced use cases
+- Discover other next-gen formats (Lance) for advanced use cases
 
 ---
 
